@@ -1,0 +1,1 @@
+PROFILE = {'name':'Example Candidate','uae_national':True,'career_stage':'early','professional_years':None,'skills':['Python','SQL','PyTorch','Power BI','NLP','Linux','Active Directory'],'interests':['AI','data science','software engineering','security','IT support'],'education':'Example degree','experience':[],'projects':[],'languages':[]}

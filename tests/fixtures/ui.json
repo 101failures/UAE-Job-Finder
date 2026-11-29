@@ -1,0 +1,183 @@
+{
+  "bootstrap": {
+    "profile": {
+      "name": "",
+      "uae_national": null,
+      "base_city": "",
+      "education": "",
+      "career_stage": "any",
+      "professional_years": null,
+      "experience": [],
+      "projects": [],
+      "skills": [],
+      "languages": [],
+      "interests": []
+    },
+    "defaults": {
+      "exclude_abu_dhabi": false,
+      "search_depth": "standard",
+      "query": "",
+      "mode": "related",
+      "profile_mode": false,
+      "cities": [],
+      "salary_min": null,
+      "salary_max": null,
+      "arrangement": "any",
+      "experience": "any",
+      "employment": "any",
+      "nationality": "any",
+      "verification": "any",
+      "weights": {
+        "role": 45,
+        "experience": 25,
+        "city": 12,
+        "arrangement": 8,
+        "salary": 10
+      }
+    },
+    "preferences": {
+      "exclude_abu_dhabi": false,
+      "search_depth": "standard",
+      "query": "",
+      "mode": "related",
+      "profile_mode": false,
+      "cities": [],
+      "salary_min": null,
+      "salary_max": null,
+      "arrangement": "any",
+      "experience": "any",
+      "employment": "any",
+      "nationality": "any",
+      "verification": "any",
+      "weights": {
+        "role": 45,
+        "experience": 25,
+        "city": 12,
+        "arrangement": 8,
+        "salary": 10
+      }
+    },
+    "discovery_config": {
+      "providers": []
+    },
+    "tavily_configured": false
+  },
+  "empty": {
+    "qualifying": [],
+    "unverified": [],
+    "sources": [],
+    "unsupported": [],
+    "running": false,
+    "total_candidates": 0,
+    "excluded_count": 0,
+    "ineligible_count": 0,
+    "web": {}
+  },
+  "status": {
+    "qualifying": [
+      {
+        "id": "synthetic-ui-job",
+        "source": "Synthetic fixture",
+        "source_id": "fixture",
+        "title": "AI Engineer <script>alert(1)</script>",
+        "employer": "Example Employer",
+        "url": "https://company.example/jobs/1",
+        "apply_url": "",
+        "careers_url": "",
+        "description": "Python SQL",
+        "location": "Dubai, UAE",
+        "country": "",
+        "arrangement": "unknown",
+        "employment": "unknown",
+        "published": "",
+        "published_note": "Published date not found",
+        "updated": "",
+        "expires": "",
+        "first_discovered": "2026-11-29T07:43:10+00:00",
+        "last_checked": "",
+        "salary": {},
+        "experience": {
+          "minimum_years": null,
+          "evidence": [],
+          "level": "unknown"
+        },
+        "nationality": "No nationality restriction stated",
+        "nationality_evidence": "",
+        "qualifications": [],
+        "eligibility": "unverified",
+        "eligibility_reasons": [],
+        "presence_evidence": {},
+        "location_evidence": {},
+        "status": "Unable to verify",
+        "verification_evidence": [],
+        "verification_url": "",
+        "alternate_links": [],
+        "requisition": "",
+        "employer_owned": true,
+        "cache": "fresh",
+        "state": "",
+        "discovery_evidence": [],
+        "company_site": "",
+        "application_verified": true,
+        "application_note": "",
+        "score": 69,
+        "match_label": "Medium",
+        "reasons": [
+          "Title directly matches your search.",
+          "Experience fit unknown; duration or requirement not established."
+        ],
+        "gaps": [],
+        "components": {
+          "role": {
+            "value": 0.8,
+            "note": "Role relevance plus explicitly matched profile skills: none detected",
+            "weight": 45,
+            "points": 51.43
+          },
+          "experience": {
+            "value": 0.5,
+            "note": "Experience fit unknown; duration or requirement not established.",
+            "weight": 25,
+            "points": 17.86
+          }
+        },
+        "stretch": false,
+        "listing_age_days": null,
+        "excluded_by": [],
+        "completeness": 0
+      }
+    ],
+    "unverified": [],
+    "sources": [],
+    "unsupported": [],
+    "running": false,
+    "total_candidates": 1,
+    "excluded_count": 0,
+    "ineligible_count": 0,
+    "web": {
+      "queries": [
+        {
+          "query": "AI engineer UAE",
+          "group": "Test",
+          "provider": "synthetic",
+          "status": "success",
+          "links": 1
+        }
+      ],
+      "providers": [],
+      "leads": [
+        {
+          "title": "Indexed test lead",
+          "url": "https://company.example/jobs/2",
+          "provider": "synthetic",
+          "snippet": "Apply",
+          "reason": "Waiting",
+          "resolved": false
+        }
+      ],
+      "links_found": 1,
+      "pages_attempted": 0,
+      "company_vacancies": 1
+    }
+  }
+}

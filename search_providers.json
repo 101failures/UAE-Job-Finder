@@ -1,0 +1,32 @@
+{
+  "enabled": true,
+  "providers": [
+    {
+      "backend": "tavily",
+      "enabled": true,
+      "label": "Tavily basic search \u00b7 your own key required"
+    },
+    {
+      "backend": "bing_rss",
+      "enabled": false,
+      "label": "Bing public search feed"
+    },
+    {
+      "backend": "duckduckgo_html",
+      "enabled": false,
+      "label": "DuckDuckGo public HTML search"
+    },
+    {
+      "backend": "searxng",
+      "enabled": false,
+      "label": "Your permitted SearXNG endpoint",
+      "url": ""
+    }
+  ],
+  "max_queries_per_provider": 32,
+  "max_links": 600,
+  "max_pages": 120,
+  "page_workers": 4,
+  "description": "Search terms and UAE geography are sent to enabled search providers; the stored profile and CV are not. Stop on blocks or challenges. Never bypass restrictions.",
+  "version": 4
+}

@@ -1,0 +1,23 @@
+# Local profiles, API keys, job collections and caches
+data/
+*.sqlite*
+*.db
+.env
+.env.*
+!.env.example
+# Python and editor files
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+# Local diagnostics and exports
+diagnostics*.json
+*.log
+*.zip

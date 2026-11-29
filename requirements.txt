@@ -1,0 +1,2 @@
+# Python 3.10+ standard library only; no pip dependencies.
+# Broad web discovery requires your own search-provider credentials or permitted SearXNG endpoint.

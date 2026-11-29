@@ -1,0 +1,38 @@
+[
+  {
+    "id": "careem",
+    "name": "Careem \u00b7 Greenhouse",
+    "kind": "greenhouse",
+    "board": "careem",
+    "employer": "Careem",
+    "enabled": true,
+    "careers_url": "https://www.careem.com/en-ae/careers/",
+    "presence_url": "https://www.careem.com/en-ae/legal/technology-terms/",
+    "presence_phrase": "In Dubai, we offer two delivery services",
+    "presence_note": "Current employer terms describe delivery operations in Dubai. The phrase must be observed on the source page."
+  },
+  {
+    "id": "binance",
+    "name": "Binance \u00b7 Lever",
+    "kind": "lever",
+    "board": "binance",
+    "employer": "Binance",
+    "enabled": true,
+    "careers_url": "https://jobs.lever.co/binance/",
+    "presence_url": "https://www.vara.ae/en/licenses-and-register/public-register/binance-fze/",
+    "presence_phrase": "Dubai, UAE",
+    "presence_note": "Dubai regulator register records Binance FZE's principal place of business."
+  },
+  {
+    "id": "visa",
+    "name": "Visa \u00b7 SmartRecruiters",
+    "kind": "smartrecruiters",
+    "board": "Visa",
+    "employer": "Visa",
+    "enabled": true,
+    "careers_url": "https://www.visa.com/en-ae/careers",
+    "presence_url": "https://www.visa.com.ph/about-visa/global-innovation-centers/cemea.html",
+    "presence_phrase": "Dubai Innovation Center",
+    "presence_note": "Visa's official innovation centre page gives a Dubai, UAE address."
+  }
+]
