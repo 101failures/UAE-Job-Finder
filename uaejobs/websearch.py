@@ -75,7 +75,18 @@ def query_plan(p):
         for t in terms[:6]:
             plan.append({'group':'Employer originals','query':f'{t} {area} company careers vacancy'})
             if p.get('uae_national') is True:plan.append({'group':'UAE nationals','query':f'{t} Emirati {area} careers apply'})
-    return plan[:50]
+    if p.get('maximise_opportunities'):
+        expanded=suggestions(query,'broad') if query else [x for term in terms for x in suggestions(term,'related')]
+        adjacent=['data analyst','data engineer','software engineer','Python developer','technology analyst','business analyst','AI solutions engineer','automation engineer','graduate AI engineer','machine learning engineer','IT support engineer']
+        diverse=[]
+        for t in list(dict.fromkeys(terms[:1]+adjacent+terms[1:]+expanded))[:28]:
+            diverse.append({'group':'More application options','query':f'{t} {area} vacancy apply'})
+        # Spend the first requests on different role titles, before repeated ATS restrictions.
+        plan=diverse[:16]+plan+diverse[16:]
+        if p.get('exclude_abu_dhabi') and p.get('ad_salary_exception'):
+            plan=plan[:8]+[{'group':'Abu Dhabi · published high pay','query':f'{t} Abu Dhabi salary AED 35000 40000 careers'} for t in terms[:3]]+plan[8:]
+    seen_queries=set()
+    return [x for x in plan if not (x['query'].casefold() in seen_queries or seen_queries.add(x['query'].casefold()))][:50]
 
 
 def parse_rss(body):

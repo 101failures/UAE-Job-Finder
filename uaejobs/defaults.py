@@ -5,7 +5,7 @@ PROFILE = {
     'experience': [], 'projects': [], 'skills': [], 'languages': [], 'interests': []
 }
 PREFERENCES = {
-    'exclude_abu_dhabi': False, 'search_depth': 'standard',
+    'maximise_opportunities': False, 'ad_salary_exception': False, 'exclude_abu_dhabi': False, 'search_depth': 'standard',
     'query': '', 'mode': 'related', 'profile_mode': False, 'cities': [],
     'salary_min': None, 'salary_max': None, 'arrangement': 'any',
     'experience': 'any', 'employment': 'any', 'nationality': 'any',

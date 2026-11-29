@@ -4,7 +4,7 @@ from .websearch import SearchProvider,query_plan,unique_hits,ats,aggregator,Sear
 from .webresolve import Resolver
 from .ranking import contains
 from .net import SourceError
-from .locations import hit_signal,location_signal,permitted_base
+from .locations import hit_signal,location_signal,permitted_base,allowed_base,skip_indexed_area
 
 
 def priority(hit,p):
@@ -30,7 +30,7 @@ def prepare_leads(hits,p):
     rows=[]
     for hit in hits:
         signal=hit_signal(hit)
-        outside=signal=='foreign' or (p.get('exclude_abu_dhabi') and signal=='abu_dhabi')
+        outside=skip_indexed_area(signal,p)
         rows.append({**hit,'geography_hint':signal,'hidden_area':bool(outside),'attempted':False,'reason':'Explicit location in indexed text is outside your permitted area; not read.' if outside else 'Waiting for page retrieval.','company_url':hit['url'] if ats(hit['url']) else '', 'resolved':False})
     return rows
 
@@ -40,7 +40,7 @@ def read_leads(report,p,client,known_sources,on_report,on_job,limit=120,provider
     for row in rows:
         row['attempted']=inferred_attempted(row)
         row.setdefault('geography_hint',hit_signal(row))
-        row['hidden_area']=row['geography_hint']=='foreign' or bool(p.get('exclude_abu_dhabi') and row['geography_hint']=='abu_dhabi')
+        row['hidden_area']=skip_indexed_area(row['geography_hint'],p)
     indices=[i for i,row in enumerate(rows) if not row['attempted'] and not row.get('hidden_area') and not row.get('resolved')]
     indices.sort(key=lambda i:priority(rows[i],p),reverse=True)
     selected=indices[:limit]
@@ -56,12 +56,26 @@ def read_leads(report,p,client,known_sources,on_report,on_job,limit=120,provider
                 if job:
                     on_job(job);report['company_vacancies']=report.get('company_vacancies',0)+1
                     lead['geography_hint']=location_signal(job.location)
-                    if p.get('exclude_abu_dhabi') and permitted_base(job)=='excluded':lead['hidden_area']=True
+                    if allowed_base(job,p)=='excluded':lead['hidden_area']=True
+                    elif location_signal(job.location)=='abu_dhabi':lead['hidden_area']=False
                 else:lead.setdefault('geography_hint',hit_signal(lead))
             except Exception as e:rows[i].update(attempted=True,reason='Page processing failed: '+str(e)[:300])
             report['pages_attempted']=report.get('pages_attempted',0)+int(rows[i].get('attempted',False))
             report['pending_count']=sum(not x.get('attempted') and not x.get('hidden_area') for x in rows)
             on_report(report)
+    if p.get('maximise_opportunities'):
+        from .ranking import canonical
+        known={canonical(row['url']) for row in rows}
+        children=[]
+        for row in list(rows):
+            for child in row.pop('child_leads',[]):
+                if len(rows)+len(children)>=1000:break
+                key=canonical(child['url'])
+                if key not in known:known.add(key);children.extend(prepare_leads([child],p))
+        rows.extend(children)
+        report['links_found']=len(rows)
+        if children and len(selected)<limit:
+            return read_leads(report,p,client,known_sources,on_report,on_job,limit-len(selected),provider,workers)
     for row in rows:
         if not row['attempted'] and not row.get('hidden_area'):row['reason']='Not read: page budget reached. Use “Read more collected links” to continue without repeating search queries.'
     report['outside_area_links']=sum(bool(x.get('hidden_area')) for x in rows)
@@ -96,7 +110,10 @@ def run_web(config,p,client,known_sources,on_report,on_job):
                 errors+=1;entry.update(status='invalid-results' if isinstance(e,SearchQualityError) else 'unavailable',error=str(e)[:350])
                 if isinstance(e,SearchQualityError):entry.update(raw_links=e.raw_count,rejected_links=e.raw_count)
                 on_report(report)
-                if isinstance(e,SearchQualityError) or any(t in str(e).lower() for t in ('403','401','429','challenge','captcha','dns','robots','setup required','monthly search cap','quota')) or errors>=2:break
+                quality_failure=isinstance(e,SearchQualityError)
+                fatal=any(t in str(e).lower() for t in ('403','401','429','challenge','captcha','dns','robots','setup required','monthly search cap','quota'))
+                # A bad Tavily site-restricted response invalidates this query, not other queries.
+                if fatal or quality_failure and provider.backend!='tavily' or not quality_failure and errors>=2:break
         record.update(status='partial' if success and errors else 'success' if success else 'unavailable',detail=f'{success} queries completed; {errors} failed.')
         if success:available.append(provider)
         on_report(report)

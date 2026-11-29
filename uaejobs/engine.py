@@ -23,11 +23,11 @@ class Engine:
                 if source.get('id')=='web-discovery':source.update(status='needs-search',detail='Previous web responses were not checked for query validity. Run a new search to revalidate; old indexed leads have been removed.')
         if self.web_report.get('leads'):
             from .webdiscovery import inferred_attempted
-            from .locations import hit_signal
+            from .locations import hit_signal,skip_indexed_area
             preferences={**PREFERENCES,**store.setting('preferences',{})}
             for lead in self.web_report['leads']:
                 lead['attempted']=inferred_attempted(lead);lead.setdefault('geography_hint',hit_signal(lead))
-                lead['hidden_area']=lead['geography_hint']=='foreign' or bool(preferences.get('exclude_abu_dhabi') and lead['geography_hint']=='abu_dhabi')
+                lead['hidden_area']=skip_indexed_area(lead['geography_hint'],preferences)
             self.web_report['pending_count']=sum(not l['attempted'] and not l['hidden_area'] for l in self.web_report['leads'])
             self.web_report['outside_area_links']=sum(l['hidden_area'] for l in self.web_report['leads'])
     def source_config(self):
@@ -107,6 +107,10 @@ class Engine:
         with self.lock:
             if self.running:raise ValueError('A search is already running')
             if not self.web_report.get('leads'):raise ValueError('Run a search first to collect links')
+            if p.get('maximise_opportunities'):
+                for lead in self.web_report['leads']:
+                    if not lead.get('expansion_checked') and any(t in lead.get('reason','') for t in ('general careers page','multi-vacancy overview')):
+                        lead.update(attempted=False,expansion_checked=True)
             if retry_failed:
                 for lead in self.web_report['leads']:
                     reason=lead.get('reason','').lower()
@@ -149,4 +153,8 @@ class Engine:
         with self.lock:ids=self.ids.copy();sources=[dict(s) for s in self.sources];running=self.running
         prefs={**PREFERENCES,**(p or self.store.setting('preferences',{}))}
         jobs=self.store.jobs(None if all_jobs or prefs.get('state') else ids)
-        return {**results(jobs,prefs,self.store.setting('profile',PROFILE)),'running':running,'sources':sources,'unsupported':[], 'web':copy.deepcopy(self.web_report),'started':self.started,'completed':self.completed,'total_candidates':len(jobs)}
+        from .opportunities import potential_links
+        profile=self.store.setting('profile',PROFILE)
+        web=copy.deepcopy(self.web_report)
+        web['expandable_count']=sum(not lead.get('expansion_checked') and any(t in lead.get('reason','') for t in ('general careers page','multi-vacancy overview')) for lead in web.get('leads',[])) if prefs.get('maximise_opportunities') else 0
+        return {**results(jobs,prefs,profile),'potential_links':potential_links(self.web_report,prefs,profile,jobs),'running':running,'sources':sources,'unsupported':[], 'web':web,'started':self.started,'completed':self.completed,'total_candidates':len(jobs)}

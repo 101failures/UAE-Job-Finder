@@ -47,6 +47,15 @@ The environment variable takes precedence over a saved key. `.env.example` docum
 - Saves jobs as Saved, Applied or Hidden locally. You review and submit applications yourself.
 - Shows every search query, backend failure and retrieval count. No search runs at startup or on a schedule.
 
+
+## Maximise application options
+
+Enable **Maximise opportunities** for wider title coverage and more leads to review. This searches adjacent AI/data/software/automation roles earlier, relaxes exact-title matching, and shows individual indexed vacancy links in **More positions to review** even if employer parsing or presence verification failed. These are unverified links, not confirmed open jobs or guaranteed fits. Generic search-result/overview pages are not counted as individual positions, and no pay or location facts are invented from snippets. Required filters and the verification filter hide these unverified links.
+
+A bad site-restricted Tavily response now rejects only that query; later queries continue. Authentication, quota, access blocks and rate limits still stop requests. Legacy experimental backends still stop on invalid-result responses. Public careers/board pages can contribute up to 20 explicit individual vacancy links each, deduplicated inside the 1,000-link processing ceiling. Use **Read more collected links** to expand previously unparsed overview pages and continue remaining links without another search API call. A fresh search is required to run the queries an earlier run skipped.
+
+For a selective Abu Dhabi policy, enable both **Exclude Abu Dhabi emirate** and **Allow Abu Dhabi with employer-published minimum above AED 30,000/month**. The app reads Abu Dhabi pages to check pay but includes them only if an employer-hosted advert publishes a comparable lower bound strictly above AED 30,000/month. AED 30,000 exactly, ranges starting below it, unknown pay, non-AED/incomparable pay, third-party estimates and “up to” amounts cannot qualify. Explicit annual AED base pay is divided by 12. Total compensation without an established base salary does not qualify. This is an advertised-pay check; only an employer's written offer can guarantee your compensation. Indexed Abu Dhabi links with unverified pay remain excluded from the extra-link section.
+
 ## Search depth and continuation
 
 | Depth | Queries per enabled provider, up to | Employer pages, up to | Approximate time budget |

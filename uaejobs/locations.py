@@ -34,3 +34,21 @@ def permitted_base(job):
         return 'allowed'
     if signal in ('abu_dhabi','foreign'):return 'excluded'
     return 'unverified'
+
+
+def high_pay_ad_exception(job,p):
+    """Only employer-published comparable pay; strict lower bound, no snippet estimates."""
+    if re.search(r'(?:up to|upto|estimat(?:e|ed)|maximum|on.target earnings|\bOTE\b).{0,45}\bAED\b',job.description,re.I):return False
+    pay=job.salary.get('monthly_aed')
+    return bool(p.get('ad_salary_exception') and job.employer_owned and job.salary.get('kind')!='Total compensation' and pay and pay[0]>30000)
+
+
+def allowed_base(job,p):
+    if not p.get('exclude_abu_dhabi'):return 'allowed'
+    base=permitted_base(job)
+    if base=='excluded' and location_signal(job.location)=='abu_dhabi' and high_pay_ad_exception(job,p):return 'allowed'
+    return base
+
+
+def skip_indexed_area(signal,p):
+    return signal=='foreign' or bool(signal=='abu_dhabi' and p.get('exclude_abu_dhabi') and not p.get('ad_salary_exception'))

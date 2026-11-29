@@ -3,10 +3,10 @@ import re
 from datetime import datetime, timezone
 from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
 from .parse import CITIES, date_value
-from .locations import permitted_base
+from .locations import permitted_base,allowed_base,high_pay_ad_exception
 
 FAMILIES={
- 'ai': {'terms':['ai','ml','ai engineer','machine learning','applied ai','nlp','llm','artificial intelligence','research scientist','research engineer','research assistant','deep learning'], 'why':'The title is in the AI / machine-learning category; compare its requirements with your skills.'},
+ 'ai': {'terms':['ai','ml','ai engineer','machine learning','applied ai','nlp','llm','artificial intelligence','research scientist','research engineer','research assistant','deep learning','applied scientist','AI solutions architect','AI developer'], 'why':'The title is in the AI / machine-learning category; compare its requirements with your skills.'},
  'data': {'terms':['data scientist','data science','data analyst','analytics','business intelligence','bi','bi analyst','power bi','data engineer','business analyst'], 'why':'The title is in the data / analytics category; matched profile skills are listed separately.'},
  'software': {'terms':['software','backend','back-end','frontend','front-end','full stack','full-stack','developer','python','java','rust'], 'why':'The title is in the software category; review the advertised technical requirements.'},
  'consulting': {'terms':['technology consulting','technology consultant','digital transformation','digital analyst','technology analyst','it consultant','graduate technology'], 'why':'The title is in the technology consulting category; review its specific requirements.'},
@@ -56,6 +56,10 @@ def relevance(job,p,profile):
     matches=[s for s in terms if contains(title,s)]
     if matches and title_groups:
         return 0.72,['Related title: '+matches[0]+'.']+[FAMILIES[k]['why'] for k in sorted(title_groups)][:1],skill_hits
+    if p.get('maximise_opportunities') and title_groups:
+        relevant_groups=families(q+' '+' '.join(profile.get('interests',[])))
+        if title_groups & relevant_groups or skill_hits:
+            return .55,['Potential adjacent role: broader matching is enabled; review the requirements.'],skill_hits
     return None
 
 def rank(job,p,profile):
@@ -63,8 +67,9 @@ def rank(job,p,profile):
     if p.get('state') and rel is None:rel=(0.5,['Local collection: search query is not applied.'],[])
     if rel is None:return None
     rv,reasons,skill_hits=rel;gaps=[];components={};exclusions=[]
-    base_status=permitted_base(job) if p.get('exclude_abu_dhabi') else 'allowed'
-    if base_status=='excluded':exclusions.append('Excluded: advertised base is Abu Dhabi emirate or an explicitly foreign location.')
+    base_status=allowed_base(job,p)
+    if base_status=='excluded':exclusions.append('Excluded location. Abu Dhabi needs employer-published minimum pay above AED 30,000/month when its salary exception is enabled.')
+    if p.get('exclude_abu_dhabi') and high_pay_ad_exception(job,p):reasons.append('Abu Dhabi pay exception: employer-published salary lower bound exceeds AED 30,000/month. Confirm the written offer.')
     if base_status=='unverified':gaps.append('A work base outside Abu Dhabi emirate has not been established.')
     components['role']={'value':round(0.8*rv+0.2*min(1,len(skill_hits)/4),3),'note':'Role relevance plus explicitly matched profile skills: '+(', '.join(skill_hits[:10]) or 'none detected')}
     exp=job.experience;years=profile.get('professional_years');minimum=exp.get('minimum_years');level=exp.get('level','unknown');stretch=False

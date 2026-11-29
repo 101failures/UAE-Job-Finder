@@ -160,6 +160,23 @@ class Resolver:
             except SourceError as e:result['note']='Employer presence lookup failed: '+str(e)
         self.presences[key]=result
         return result
+    def vacancy_children(self,hit):
+        from .opportunities import specific_vacancy
+        body,parser,checked,cached=self.page_data(hit['url'])
+        found=[];seen=set()
+        candidates=[{'href':d.get('url',''),'text':d.get('title','')} for d in walk(parser.objects)]+parser.links
+        for a in candidates:
+            if not isinstance(a.get('href'),str):continue
+            url=urljoin(hit['url'],a['href']);title=text(a.get('text','')).strip()[:240]
+            if url in seen or not specific_vacancy(url,title):continue
+            if not (same_site(hit['url'],url) or ats(url)):continue
+            seen.add(url)
+            found.append({'url':url,'title':title or 'Vacancy linked from careers page','snippet':'',
+                          'provider':'linked employer / board page','query':hit.get('query',''),
+                          'checked':checked,'cache':'cached' if cached else 'fresh','parent_url':hit['url']})
+            if len(found)>=20:break
+        return found
+
     def resolve(self,hit):
         lead={**hit,'reason':'','company_url':'','resolved':False,'employer':'','attempted':True}
         try:job,org,parser,body=self.load(hit['url'])
@@ -167,8 +184,11 @@ class Resolver:
             lead['reason']=str(e)
             # A recognized ATS URL is a direct employer-hosted lead, but not a verified vacancy.
             if ats(hit['url']):lead['company_url']=hit['url']
+            if any(t in str(e) for t in ('general careers page','multi-vacancy overview')):
+                try:lead['child_leads']=self.vacancy_children(hit)
+                except SourceError:pass
             return None,lead
-        lead['employer']=job.employer
+        lead['employer']=job.employer;lead['vacancy_location']=job.location
         if not job.employer_owned:
             # First look for explicit external employer application links in the retrieved advert.
             targets=[]

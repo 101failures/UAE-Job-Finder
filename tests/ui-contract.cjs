@@ -51,6 +51,10 @@ setImmediate(async()=>{
     await elements.reset.listeners.click();
     assert.equal(elements.salary_min.value,'');assert.equal(elements.exclude_abu_dhabi.checked,false);
     assert.equal(elements.cities.selectedOptions.length,0);
+    elements.maximise_opportunities.checked=true;elements.ad_salary_exception.checked=true;elements.exclude_abu_dhabi.checked=true;
+    const prefs=vm.runInContext('preferences()',ctx);assert(prefs.maximise_opportunities&&prefs.ad_salary_exception&&prefs.exclude_abu_dhabi);
+    ctx.reviewFixture={...fixture.empty,potential_links:[{url:'https://company.example/jobs/123',title:'AI Engineer <script>bad</script>',review_status:'Indexed vacancy link — not verified',location_warning:'Confirm location',snippet:'Indexed preview',link_label:'Review vacancy'}]};
+    vm.runInContext('render(reviewFixture)',ctx);assert.equal(elements['potential-section'].hidden,false);assert(elements['results-title'].textContent.includes('1 additional'));assert(!elements['potential-results'].innerHTML.includes('<script>'));
     console.log('UI contract passed: fresh setup, profile save, neutral reset, result cards, audit and escaping.');
   }catch(e){console.error(e);process.exitCode=1;}
 });

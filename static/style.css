@@ -3,3 +3,5 @@
 .discovery-controls{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:8px}.discovery-controls>button{white-space:nowrap}#backends-error{color:#923b2d;font-size:12px}
 
 .setup-note{padding:1.25rem;border:1px solid #b8b4a8;border-radius:12px;margin:1.5rem 0}.setup-note h2{font-size:1.15rem;margin:0 0 .5rem}.setup-note p{margin:0;line-height:1.6}
+
+.search-options{flex-wrap:wrap}

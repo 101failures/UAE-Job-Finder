@@ -74,7 +74,7 @@ def extract_salary(description, structured=None):
     if len({c.upper() for c in currencies})>1:return {}
     context=description[max(0,m.start()-65):m.end()+55].lower()
     # Avoid presenting company averages, market ranges, bonuses, or historical pay as this vacancy's salary.
-    if re.search(r'average|benchmark|market rate|previous salary|bonus|revenue|budget',context): return {}
+    if re.search(r'average|benchmark|market rate|previous salary|bonus|revenue|budget|estimated|estimate|up to|upto|maximum|commission|on.target earnings|\bote\b',context): return {}
     kind='Total compensation' if re.search(r'total compensation|total package',context) else ('Base pay' if re.search(r'base (?:pay|salary)',context) else 'Unspecified')
     return salary_data(m[2],m[3],m[1],re.sub('annually','annual',m[4].lower()),kind,m[0])
 
